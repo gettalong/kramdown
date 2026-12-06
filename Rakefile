@@ -167,7 +167,7 @@ namespace :dev do
       s.license = 'MIT'
 
       #### Dependencies, requirements and files
-      s.files = PKG_FILES.to_a
+      s.files = PKG_FILES.to_a.reject { |f| f.start_with?('test/') }
 
       s.require_path = 'lib'
       s.executables = ['kramdown']
