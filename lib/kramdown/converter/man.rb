@@ -193,8 +193,13 @@ module Kramdown
             el.attr['href'] == el.children[0].value
           newline(opts[:result]) << macro("UR", escape(el.attr['href'])) << macro("UE")
         elsif el.attr['href'].start_with?('mailto:')
-          newline(opts[:result]) << macro("MT", escape(el.attr['href'].sub(/^mailto:/, ''))) <<
-            macro("UE")
+          address = el.attr['href'].sub(/^mailto:/, '')
+          newline(opts[:result]) << macro("MT", escape(address))
+          unless el.children.size == 1 && el.children[0].type == :text &&
+              el.children[0].value == address
+            inner(el, opts)
+          end
+          newline(opts[:result]) << macro("ME")
         else
           newline(opts[:result]) << macro("UR", escape(el.attr['href']))
           inner(el, opts)
