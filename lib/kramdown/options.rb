@@ -583,7 +583,7 @@ module Kramdown
       If the footnote backlint text is an empty string, no footnote backlinks
       will be generated.
 
-      Default: '&8617;'
+      Default: '&#8617;'
       Used by: HTML converter
     EOF
 
