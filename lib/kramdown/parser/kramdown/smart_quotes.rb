@@ -114,16 +114,18 @@
 #++
 #
 
+require 'kramdown/parser/kramdown/escaped_chars'
+
 module Kramdown
   module Parser
     class Kramdown
 
       SQ_PUNCT = '[!"#\$\%\'()*+,\-.\/:;<=>?\@\[\\\\\]\^_`{|}~]'
-      SQ_CLOSE = %![^ \\\\\t\r\n\\[{(-]!
+      SQ_CLOSE = %![^ \\\\\t\r\n\\[{("'-]!
 
       SQ_RULES = [
-        [/("|')(?=[_*]{1,2}\S)/, [:lquote1]],
-        [/("|')(?=#{SQ_PUNCT}(?!\.\.)\B)/, [:rquote1]],
+        [/("|')(?=(?>_{1,3}|\*{1,3})\S)/, [:lquote1]],
+        [/("|')(?=(?>#{ESCAPED_CHARS}|#{SQ_PUNCT})(?!\.\.)(?![[:alnum:]]))/, [:rquote1]],
         # Special case for double sets of quotes, e.g.:
         #   <p>He said, "'Quoted' words in a larger quote."</p>
         [/(\s?)"'(?=\w)/, [1, :ldquo, :lsquo]],
@@ -138,8 +140,8 @@ module Kramdown
         # Special case for e.g. "<i>Custer</i>'s Last Stand."
         [/("|')(?=\s|s\b|$)/, [:rquote1]],
         # Any remaining single quotes should be opening ones:
-        [/(.?)'/m, [1, :lsquo]],
-        [/(.?)"/m, [1, :ldquo]],
+        [/([^"']?)'/m, [1, :lsquo]],
+        [/([^"']?)"/m, [1, :ldquo]],
       ] # '"
 
       SQ_SUBSTS = {
@@ -157,7 +159,10 @@ module Kramdown
       # Parse the smart quotes at current location.
       def parse_smart_quotes
         start_line_number = @src.current_line_number
-        substs = SQ_RULES.find {|reg, _subst| @src.scan(reg) }[1]
+        last = @tree.children.last
+        can_close = !last.nil? &&
+          (last.type != :text || !last.value.end_with?(' ', "\t", "\r", "\n", '[', '{', '(', '-'))
+        substs = SQ_RULES.find {|reg, subst| (can_close || subst[0] != :rquote1) && @src.scan(reg) }[1]
         substs.each do |subst|
           if subst.kind_of?(Integer)
             add_text(@src[subst])

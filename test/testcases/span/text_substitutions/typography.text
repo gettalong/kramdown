@@ -38,3 +38,35 @@ This: "...some Text"
 This: "... some Text"
 
 "\[foo]" "\[foo]" d "\[foo]"
+
+"\[foo\]"
+
+"\*foo\*"
+
+"\_foo\_"
+
+"\\foo"
+
+"\[ foo \]"
+
+*"\[foo\]"*
+
+**"\[foo\]"**
+
+_"\[foo\]"_
+
+__"\[foo\]"__
+
+\["\[foo\]"\]
+
+"'\[foo\]'"
+
+a "'\[foo\]'"
+
+Foo---"\[foo\]"
+
+"Wait---", she said
+
+"\[foo\]"\.
+
+"*foo*"\.
