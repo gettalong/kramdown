@@ -7,8 +7,6 @@
 #++
 #
 
-require 'rexml/parsers/baseparser'
-
 module Kramdown
 
   module Utils
@@ -56,9 +54,10 @@ module Kramdown
         '&' => '&amp;',
         '"' => '&quot;',
       }
+      HTML_ENTITY_RE = /&([\w:][\w.:-]*);|&#(\d+);|&\#x([0-9a-fA-F]+);/
       ESCAPE_ALL_RE = /<|>|&/
-      ESCAPE_TEXT_RE = Regexp.union(REXML::Parsers::BaseParser::REFERENCE_RE, /<|>|&/)
-      ESCAPE_ATTRIBUTE_RE = Regexp.union(REXML::Parsers::BaseParser::REFERENCE_RE, /<|>|&|"/)
+      ESCAPE_TEXT_RE = Regexp.union(HTML_ENTITY_RE, /<|>|&/)
+      ESCAPE_ATTRIBUTE_RE = Regexp.union(HTML_ENTITY_RE, /<|>|&|"/)
       ESCAPE_RE_FROM_TYPE = {all: ESCAPE_ALL_RE, text: ESCAPE_TEXT_RE, attribute: ESCAPE_ATTRIBUTE_RE}
       # :startdoc:
 

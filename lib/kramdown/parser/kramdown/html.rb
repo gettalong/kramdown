@@ -67,7 +67,7 @@ module Kramdown
         end
       end
 
-      HTML_BLOCK_START = /^#{OPT_SPACE}<(#{REXML::Parsers::BaseParser::UNAME_STR}|!--|\/)/
+      HTML_BLOCK_START = /^#{OPT_SPACE}<(#{HTML_NAME}|!--|\/)/
 
       # Parse the HTML at the current position as block-level HTML.
       def parse_block_html
@@ -97,7 +97,7 @@ module Kramdown
       end
       define_parser(:block_html, HTML_BLOCK_START)
 
-      HTML_SPAN_START = /<(#{REXML::Parsers::BaseParser::UNAME_STR}|!--|\/|!\[CDATA\[)/
+      HTML_SPAN_START = /<(#{HTML_NAME}|!--|\/|!\[CDATA\[)/
 
       # Parse the HTML at the current position as span-level HTML.
       def parse_span_html

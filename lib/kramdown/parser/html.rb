@@ -7,7 +7,6 @@
 #++
 #
 
-require 'rexml/parsers/baseparser'
 require 'strscan'
 require 'kramdown/utils'
 require 'kramdown/parser'
@@ -25,15 +24,16 @@ module Kramdown
       module Constants
 
         # :stopdoc:
-        # The following regexps are based on the ones used by REXML, with some slight modifications.
         HTML_DOCTYPE_RE = /<!DOCTYPE.*?>/im
         HTML_COMMENT_RE = /<!--(.*?)-->/m
         HTML_INSTRUCTION_RE = /<\?(.*?)\?>/m
         HTML_CDATA_RE = /<!\[CDATA\[(.*?)\]\]>/m
-        HTML_ATTRIBUTE_RE = /\s*(#{REXML::Parsers::BaseParser::UNAME_STR})(?:\s*=\s*(?:(\p{Word}+)|("|')(.*?)\3))?/m
-        HTML_TAG_RE = /<((?>#{REXML::Parsers::BaseParser::UNAME_STR}))\s*((?>\s+#{REXML::Parsers::BaseParser::UNAME_STR}(?:\s*=\s*(?:\p{Word}+|("|').*?\3))?)*)\s*(\/)?>/m
-        HTML_TAG_CLOSE_RE = /<\/(#{REXML::Parsers::BaseParser::UNAME_STR})\s*>/m
-        HTML_ENTITY_RE = /&([\w:][\w.:-]*);|&#(\d+);|&\#x([0-9a-fA-F]+);/
+        HTML_NAME_PART = '[[:alpha:]_][-[:alnum:]._]*'
+        HTML_NAME = "(?:#{HTML_NAME_PART}:)?#{HTML_NAME_PART}"
+        HTML_ATTRIBUTE_RE = /\s*(#{HTML_NAME})(?:\s*=\s*(?:(\p{Word}+)|("|')(.*?)\3))?/m
+        HTML_TAG_RE = /<((?>#{HTML_NAME}))\s*((?>\s+#{HTML_NAME}(?:\s*=\s*(?:\p{Word}+|("|').*?\3))?)*)\s*(\/)?>/m
+        HTML_TAG_CLOSE_RE = /<\/(#{HTML_NAME})\s*>/m
+        HTML_ENTITY_RE = ::Kramdown::Utils::Html::HTML_ENTITY_RE
 
         HTML_CONTENT_MODEL_BLOCK = %w[address applet article aside blockquote body
                                       dd details div dl fieldset figure figcaption
@@ -137,7 +137,7 @@ module Kramdown
           end
         end
 
-        HTML_RAW_START = /(?=<(#{REXML::Parsers::BaseParser::UNAME_STR}|\/|!--|\?|!\[CDATA\[))/ # :nodoc:
+        HTML_RAW_START = /(?=<(#{HTML_NAME}|\/|!--|\?|!\[CDATA\[))/ # :nodoc:
 
         # Parse raw HTML from the current source position, storing the found elements in +el+.
         # Parsing continues until one of the following criteria are fulfilled:
