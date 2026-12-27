@@ -174,7 +174,7 @@ namespace :dev do
       s.required_ruby_version = '>= 2.5'
       s.add_dependency "rexml", '>= 3.4.4'
       s.add_development_dependency 'minitest', '~> 6.0'
-      s.add_development_dependency 'rouge', '~> 3.0', '>= 3.26.0'
+      s.add_development_dependency 'rouge', '>= 3.26.0'
       s.add_development_dependency 'stringex', '~> 1.5.1'
 
       #### Documentation
